@@ -60,6 +60,9 @@ final class JobController extends AbstractController
             if (!$file instanceof UploadedFile) {
                 throw new \RuntimeException('Keine Datei ausgewählt.');
             }
+            if (!$request->request->getBoolean('legal_basis')) {
+                throw new \RuntimeException('Bitte bestätigen, dass die Beteiligten über Aufnahme und Transkription informiert wurden bzw. eingewilligt haben.');
+            }
 
             $lang = (string) $request->request->get('language', 'de');
             $num = static fn (string $k): ?int => ($v = min(50, max(0, $request->request->getInt($k)))) > 0 ? $v : null;
@@ -71,7 +74,10 @@ final class JobController extends AbstractController
                 'max_speakers' => $num('max_speakers'),
             ];
             $title = mb_substr(trim((string) $request->request->get('title', '')), 0, 200);
-            $id = $this->jobs->create($file, $title, $options, $this->getUser()?->getUserIdentifier());
+            $user = $this->getUser()?->getUserIdentifier();
+            $id = $this->jobs->create($file, $title, $options, $user);
+            // Nachweis: wer hat wann bestätigt, dass die Aufnahme rechtmäßig entstanden ist
+            $this->jobs->updateMeta($id, ['legal_basis' => ['confirmed_by' => $user, 'confirmed_at' => time()]]);
         } catch (\Throwable $ex) {
             if ($wantsJson) {
                 return new JsonResponse(['error' => $ex->getMessage()], 400);

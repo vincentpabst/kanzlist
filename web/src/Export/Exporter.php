@@ -101,6 +101,14 @@ final class Exporter
         if ($names) {
             $rows[] = ['Teilnehmende', implode(', ', $names)];
         }
+        $lb = $this->t['legal_basis'] ?? null;
+        if (\is_array($lb) && !empty($lb['confirmed_at'])) {
+            $rows[] = ['Information/Einwilligung', \sprintf(
+                'vor Verarbeitung bestätigt durch %s am %s',
+                (string) ($lb['confirmed_by'] ?? 'unbekannt'),
+                date('d.m.Y, H:i', (int) $lb['confirmed_at']) . ' Uhr',
+            )];
+        }
 
         return $rows;
     }

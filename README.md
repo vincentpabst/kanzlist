@@ -128,3 +128,8 @@ MVP / Proof of Concept. Keine Gewähr für Richtigkeit und Vollständigkeit der 
 Automatische Transkripte müssen vor der Verwendung als Protokoll **immer von einem Menschen geprüft** werden.
 Vor dem Einsatz mit echten Sitzungsaufnahmen sollten Datenschutz (DSGVO, ggf. Landesdatenschutzgesetz),
 IT-Sicherheit und Personalvertretung eingebunden werden.
+
+Kanzlist nimmt selbst nichts auf. Die Aufnahme muss rechtmäßig entstanden sein (Information/Einwilligung der Beteiligten,
+§ 201 StGB). Vor jeder Verarbeitung muss das in der Anwendung bestätigt werden; die Bestätigung wird mit Benutzer und Zeitpunkt
+gespeichert und im Protokoll vermerkt. Ein Vorschlag für die Ansage zu Beginn der Aufnahme steht im
+[Benutzerhandbuch](docs/BENUTZERHANDBUCH.md#0-vor-der-aufnahme-hinweis-an-die-beteiligten).

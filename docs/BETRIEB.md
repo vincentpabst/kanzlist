@@ -171,6 +171,15 @@ docker compose exec -u www-data web php bin/console app:jobs:purge            # 
 docker compose exec -u www-data web php bin/console app:jobs:purge --days=14  # eigene Frist
 ```
 
+**Information und Einwilligung der Beteiligten:** Kanzlist ist kein Aufnahmegerät, es verarbeitet vorhandene Aufnahmen.
+Rechtsgrundlage und Information der Beteiligten (DSGVO Art. 6 und 13, § 201 StGB) regelt die Organisation, z. B. per
+Dienstanweisung oder Geschäftsordnung. Kanzlist unterstützt das so:
+
+- Vor jedem Upload ist eine Bestätigung Pflicht, dass die Beteiligten informiert wurden bzw. eingewilligt haben.
+- Die Bestätigung wird mit Benutzer und Zeitpunkt in `meta.json` gespeichert (`legal_basis`).
+- Im exportierten Protokoll steht sie als Zeile „Information/Einwilligung“.
+- Ein Vorschlag für eine Ansage zu Beginn der Aufnahme steht im Benutzerhandbuch, Abschnitt 0.
+
 **Weitere Hinweise für das Verzeichnis von Verarbeitungstätigkeiten / die DSFA:**
 
 - Keine Übermittlung an Dritte, keine Cloud-Dienste, keine Drittlandübermittlung.

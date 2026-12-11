@@ -145,6 +145,8 @@ final class JobStore
             'location' => '',
             'notes' => '',
         ], (array) ($t['protocol'] ?? []));
+        // Bestätigung aus dem Upload; maßgeblich ist immer meta.json
+        $t['legal_basis'] = $meta['legal_basis'] ?? null;
 
         return $t;
     }

@@ -5,6 +5,7 @@ zum Beispiel Sitzungsdienst, Schriftführung und Sachbearbeitung. Technische Ken
 
 **Inhalt**
 
+0. [Vor der Aufnahme: Hinweis an die Beteiligten](#0-vor-der-aufnahme-hinweis-an-die-beteiligten)
 1. [Anmelden](#1-anmelden)
 2. [Aufnahme hochladen](#2-aufnahme-hochladen)
 3. [Warten auf das Ergebnis](#3-warten-auf-das-ergebnis)
@@ -16,6 +17,24 @@ zum Beispiel Sitzungsdienst, Schriftführung und Sachbearbeitung. Technische Ken
 9. [Häufige Fragen](#9-häufige-fragen)
 
 ---
+
+## 0. Vor der Aufnahme: Hinweis an die Beteiligten
+
+Kanzlist nimmt nichts auf; es verarbeitet Aufnahmen, die Sie mitbringen. Die Aufnahme selbst muss rechtmäßig
+entstanden sein. Das nicht öffentlich gesprochene Wort darf nach § 201 StGB nicht unbefugt aufgenommen **oder verwendet** werden.
+Wie das in Ihrem Haus geregelt ist (Geschäftsordnung, Dienstanweisung, Einwilligung), legt Ihre Organisation fest.
+
+Bewährt hat sich eine **Ansage zu Beginn der Aufnahme**. Damit steht der Hinweis gleich mit in der Aufnahme und im Transkript:
+
+> „Hinweis: Diese Sitzung wird zur Erstellung des Protokolls aufgezeichnet und anschließend auf einem Server
+> der [Organisation] automatisch verschriftlicht. Es werden keine Cloud-Dienste genutzt. Die Aufnahme wird
+> nach Fertigstellung des Protokolls, spätestens nach [X] Tagen, gelöscht. Wer damit nicht einverstanden ist,
+> sagt das bitte jetzt. Dann [wird nicht aufgezeichnet / wird der Beitrag nicht aufgezeichnet / wird manuell protokolliert].“
+
+Bei externen Teilnehmenden kann man sich das fertige Protokoll zusätzlich bestätigen lassen.
+
+Beim Hochladen bestätigen Sie in Kanzlist, dass die Beteiligten informiert wurden bzw. eingewilligt haben.
+Diese Bestätigung wird mit Ihrem Benutzernamen und Zeitpunkt gespeichert und im exportierten Protokoll vermerkt.
 
 ## 1. Anmelden
 
@@ -39,7 +58,9 @@ Auf der Startseite unter **„Neue Aufnahme“**:
 4. **Sprecher erkennen:** Lassen Sie den Haken gesetzt, wenn mehrere Personen sprechen.
    - **Anzahl Sprecher**: Wenn Sie die genaue Zahl der Redner kennen, tragen Sie sie ein. Das verbessert die Zuordnung deutlich.
    - Alternativ **mindestens / höchstens**, wenn Sie nur eine ungefähre Zahl kennen.
-5. Auf **„Hochladen & transkribieren“** klicken. Ein Balken zeigt den Upload-Fortschritt.
+5. **Bestätigung:** Haken setzen, dass die Beteiligten informiert wurden bzw. eingewilligt haben (siehe Abschnitt 0).
+   Ohne diese Bestätigung startet keine Verarbeitung.
+6. Auf **„Hochladen & transkribieren“** klicken. Ein Balken zeigt den Upload-Fortschritt.
 
 ## 3. Warten auf das Ergebnis
 
