@@ -1,0 +1,120 @@
+{% extends 'base.html.twig' %}
+{% import '_icons.html.twig' as i %}
+{% set status_badge = {
+  queued: ['Wartet', 'bg-secondary-lt'],
+  processing: ['Läuft', 'bg-blue-lt'],
+  done: ['Fertig', 'bg-green-lt'],
+  error: ['Fehler', 'bg-red-lt'],
+} %}
+
+{% block title %}Übersicht{% endblock %}
+{% block head %}<script src="{{ asset('assets/upload.js') }}?v={{ app_version }}" defer></script>{% endblock %}
+
+{% block page_header %}
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <div class="page-pretitle">Übersicht</div>
+        <h2 class="page-title">Aufnahmen</h2>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block body %}
+<div class="row row-cards">
+  <div class="col-lg-4">
+    <form id="upload" class="card" action="{{ path('app_upload') }}" method="post" enctype="multipart/form-data">
+      <div class="card-header"><h3 class="card-title">{{ i.icon('upload', 'me-2') }}Neue Aufnahme</h3></div>
+      <div class="card-body">
+        <input type="hidden" name="_token" value="{{ csrf_token('upload') }}">
+        <label class="drop mb-3" id="drop">
+          <input type="file" name="audio" id="file" class="visually-hidden" accept="audio/*,video/*,{{ extensions|map(e => '.' ~ e)|join(',') }}" required>
+          <span class="drop-icon">{{ i.icon('file-music', 'icon-lg') }}</span>
+          <span class="drop-text" id="drop-text">Datei hierher ziehen oder <u>auswählen</u></span>
+          <span class="text-secondary small">{{ extensions|join(', ') }} · bis 2 GB</span>
+        </label>
+
+        <div class="mb-3">
+          <label class="form-label" for="title">Titel</label>
+          <input type="text" class="form-control" id="title" name="title" maxlength="200" placeholder="z. B. Bauausschuss, 12.03.2026">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="language">Sprache</label>
+          <select class="form-select" id="language" name="language">
+            {% for code, name in languages %}
+              <option value="{{ code }}"{{ code == 'de' ? ' selected' }}>{{ name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <label class="form-check form-switch mb-2">
+          <input class="form-check-input" type="checkbox" name="diarize" value="1" checked>
+          <span class="form-check-label">Sprecher erkennen</span>
+        </label>
+        <div class="row g-2">
+          <div class="col-4">
+            <label class="form-label small" for="num_speakers">Anzahl</label>
+            <input type="number" class="form-control form-control-sm" id="num_speakers" name="num_speakers" min="1" max="50" placeholder="auto">
+          </div>
+          <div class="col-4">
+            <label class="form-label small" for="min_speakers">min.</label>
+            <input type="number" class="form-control form-control-sm" id="min_speakers" name="min_speakers" min="1" max="50" placeholder="–">
+          </div>
+          <div class="col-4">
+            <label class="form-label small" for="max_speakers">max.</label>
+            <input type="number" class="form-control form-control-sm" id="max_speakers" name="max_speakers" min="1" max="50" placeholder="–">
+          </div>
+        </div>
+        <div class="form-hint">Die Sprecheranzahl angeben, wenn bekannt: Das verbessert die Zuordnung deutlich.</div>
+      </div>
+      <div class="card-footer">
+        <button class="btn btn-primary w-100" type="submit" id="submit">{{ i.icon('upload') }} Hochladen &amp; transkribieren</button>
+        <div class="progress progress-sm mt-3 d-none" id="up-progress"><div class="progress-bar"></div></div>
+        <div class="text-secondary small mt-2" id="up-text"></div>
+      </div>
+    </form>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">{{ i.icon('list-details', 'me-2') }}Alle Aufnahmen</h3></div>
+      {% if jobs is empty %}
+        <div class="empty">
+          <div class="empty-icon">{{ i.icon('microphone', 'icon-lg') }}</div>
+          <p class="empty-title">Noch keine Aufnahmen</p>
+          <p class="empty-subtitle text-secondary">Laden Sie links eine Sitzungsaufnahme hoch.</p>
+        </div>
+      {% else %}
+      <div class="table-responsive">
+        <table class="table table-vcenter card-table"{% if jobs|filter(j => j.status|default('queued') in ['queued', 'processing'])|length > 0 %} data-autoreload="4000"{% endif %}>
+          <thead><tr><th>Titel</th><th>Status</th><th>Dauer</th><th>Hochgeladen</th><th class="w-1"></th></tr></thead>
+          <tbody>
+          {% for j in jobs %}
+            {% set st = j.status|default('queued') %}
+            <tr>
+              <td>
+                <a href="{{ path('app_job', {id: j.id}) }}" class="fw-medium">{{ j.title|default(j.id) }}</a>
+                <div class="text-secondary small">{{ j.original_name|default('') }} · {{ j.size|default(0)|human_size }}{% if j.owner|default(null) %} · {{ j.owner }}{% endif %}</div>
+              </td>
+              <td class="text-nowrap"><span class="badge {{ status_badge[st][1]|default('bg-secondary-lt') }}">{{ status_badge[st][0]|default(st) }}{% if st == 'processing' %} {{ j.progress|default(0)|round }} %{% endif %}</span></td>
+              <td class="text-nowrap text-secondary">{{ j.duration is defined ? j.duration|timecode : '–' }}</td>
+              <td class="text-nowrap text-secondary">{{ j.created|default(0)|date('d.m.Y H:i') }}</td>
+              <td>
+                <form method="post" action="{{ path('app_job_delete', {id: j.id}) }}" data-confirm="Aufnahme und Transkript wirklich löschen?">
+                  <input type="hidden" name="_token" value="{{ csrf_token('job-' ~ j.id) }}">
+                  <button class="btn btn-sm btn-icon btn-ghost-danger" title="Löschen" aria-label="Löschen">{{ i.icon('trash') }}</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

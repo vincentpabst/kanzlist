@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Vincent Pabst. Alle Rechte vorbehalten.
+parameters:
+    # Gemeinsames Datenverzeichnis mit dem Python-Worker (jobs/, config/, sessions/)
+    app.data_dir: '%env(resolve:DATA_DIR)%'
+    # Löschfrist in Tagen; 0 = keine automatische Löschung
+    app.retention_days: '%env(int:JOB_RETENTION_DAYS)%'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/Security/User.php'

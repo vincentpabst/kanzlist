@@ -1,0 +1,9 @@
+twig:
+    file_name_pattern: '*.twig'
+    globals:
+        app_name: 'Kanzlist'
+        app_version: '0.3.0-mvp'
+
+when@test:
+    twig:
+        strict_variables: true

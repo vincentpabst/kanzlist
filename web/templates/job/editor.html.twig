@@ -1,0 +1,124 @@
+{% extends 'base.html.twig' %}
+{% import '_icons.html.twig' as i %}
+{% set id = meta.id %}
+{% set export_icons = {docx: 'file-type-docx', html: 'printer', md: 'markdown', txt: 'file-text', srt: 'badge-cc', vtt: 'badge-cc', json: 'braces'} %}
+
+{% block title %}{{ transcript.protocol.title|default('Editor') }}{% endblock %}
+{% block container_class %}container-fluid editor-container{% endblock %}
+{% block head %}<script src="{{ asset('assets/editor.js') }}?v={{ app_version }}" defer></script>{% endblock %}
+
+{% block body %}
+<div class="row g-3" id="app"
+     data-save-url="{{ path('api_job_transcript_save', {id: id}) }}"
+     data-csrf="{{ csrf_token('transcript-api') }}">
+
+  <aside class="col-lg-4 side">
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title">Protokoll</h3></div>
+      <div class="card-body">
+        <div class="mb-2">
+          <label class="form-label" for="p-title">Titel</label>
+          <input type="text" class="form-control" id="p-title" maxlength="200">
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label" for="p-date">Datum</label>
+            <input type="date" class="form-control" id="p-date">
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="p-location">Ort</label>
+            <input type="text" class="form-control" id="p-location" maxlength="200" placeholder="Rathaus">
+          </div>
+        </div>
+        <label class="form-label" for="p-notes">Notizen / Beschlüsse</label>
+        <textarea class="form-control" id="p-notes" rows="3" placeholder="Erscheint oben im Protokoll"></textarea>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3 class="card-title">{{ i.icon('users', 'me-2') }}Sprecher</h3>
+        <div class="card-actions">
+          <button class="btn btn-sm btn-outline-primary" id="add-speaker" type="button">{{ i.icon('plus', 'icon-sm') }} Hinzufügen</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="text-secondary small mb-3">Namen ändern sich überall. <kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>9</kbd> weist dem aktiven Absatz einen Sprecher zu.</p>
+        <div id="speakers"></div>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title">{{ i.icon('download', 'me-2') }}Herunterladen</h3></div>
+      <div class="card-body">
+        <label class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" id="x-merge" checked>
+          <span class="form-check-label">Beiträge zusammenfassen</span>
+        </label>
+        <label class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" id="x-ts" checked>
+          <span class="form-check-label">Zeitstempel</span>
+        </label>
+        <div class="exports">
+          {% for fmt, f in formats %}
+            <a class="btn {{ fmt == 'docx' ? 'btn-primary' : 'btn-outline-secondary' }}{{ fmt == 'docx' ? ' exports-main' }}" data-fmt="{{ fmt }}" href="{{ path('app_job_export', {id: id, format: fmt}) }}"{% if fmt == 'html' %} target="_blank" rel="noopener"{% endif %}>{{ i.icon(export_icons[fmt]|default('download')) }} {{ f[0] }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="text-secondary small mb-2">
+          {{ transcript.model|default('') }} · Sprache {{ transcript.language|default('') }} · {{ transcript.duration|default(0)|timecode }}
+        </div>
+        {% if meta.warning|default(null) %}<div class="alert alert-warning small py-2">{{ meta.warning }}</div>{% endif %}
+        <div class="d-flex gap-2 flex-wrap">
+          <form method="post" action="{{ path('app_job_reset', {id: id}) }}" data-confirm="Alle Änderungen verwerfen und das Original-Transkript wiederherstellen?">
+            <input type="hidden" name="_token" value="{{ csrf_token('job-' ~ id) }}">
+            <button class="btn btn-sm btn-outline-secondary">{{ i.icon('arrow-back-up', 'icon-sm') }} Änderungen verwerfen</button>
+          </form>
+          <form method="post" action="{{ path('app_job_requeue', {id: id}) }}" data-confirm="Neu transkribieren? Ihre Änderungen gehen verloren.">
+            <input type="hidden" name="_token" value="{{ csrf_token('job-' ~ id) }}">
+            <button class="btn btn-sm btn-outline-danger">{{ i.icon('refresh', 'icon-sm') }} Neu transkribieren</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <section class="col-lg-8">
+    <div class="card player mb-3">
+      <div class="card-body py-3">
+        <audio id="audio" class="w-100" src="{{ path('app_job_audio', {id: id}) }}" preload="metadata" controls></audio>
+        <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
+          <select id="rate" class="form-select form-select-sm w-auto" title="Wiedergabegeschwindigkeit" aria-label="Wiedergabegeschwindigkeit">
+            <option value="0.75">0,75×</option><option value="1" selected>1×</option>
+            <option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option>
+          </select>
+          <label class="form-check form-switch mb-0 me-2">
+            <input class="form-check-input" type="checkbox" id="follow" checked>
+            <span class="form-check-label small">mitlaufen</span>
+          </label>
+          <div class="input-icon find">
+            <span class="input-icon-addon">{{ i.icon('search') }}</span>
+            <input type="search" id="find" class="form-control form-control-sm" placeholder="Suchen">
+          </div>
+          <input type="text" id="replace" class="form-control form-control-sm find" placeholder="Ersetzen durch">
+          <button class="btn btn-sm btn-outline-secondary" id="replace-all" type="button">{{ i.icon('replace', 'icon-sm') }} Alle ersetzen</button>
+          <span class="save ms-auto small text-success" id="save-state">{{ i.icon('check', 'icon-sm') }} Gespeichert</span>
+        </div>
+        <div class="text-secondary small mt-2 d-none d-md-block">
+          <kbd>Strg</kbd>+<kbd>Leertaste</kbd> Play/Pause ·
+          <kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd> 5 s ·
+          <kbd>Strg</kbd>+<kbd>Enter</kbd> Absatz teilen ·
+          Klick auf Zeit springt zur Stelle
+        </div>
+      </div>
+    </div>
+    <div class="card"><div id="segments"></div></div>
+  </section>
+</div>
+
+<script id="data" type="application/json">{{ transcript|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }}</script>
+{% endblock %}

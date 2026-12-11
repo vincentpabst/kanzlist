@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+{% import '_icons.html.twig' as i %}
+{% block title %}Anmelden{% endblock %}
+
+{% block page %}
+<div class="page page-center">
+  <div class="container container-tight py-4">
+    <div class="text-center mb-4">
+      <a href="{{ path('app_login') }}" class="navbar-brand navbar-brand-autodark gap-2 fs-2">
+        <span class="brand-mark brand-mark-lg">{{ i.icon('writing') }}</span>{{ app_name }}
+      </a>
+      <div class="text-secondary mt-1">Sitzungen lokal transkribieren · ohne Cloud</div>
+    </div>
+
+    <div class="card card-md">
+      <div class="card-body">
+        <h2 class="h2 text-center mb-4">Anmelden</h2>
+
+        {% if no_users %}
+          <div class="alert alert-warning" role="alert">
+            <div class="alert-heading">Noch kein Benutzer angelegt</div>
+            <div class="small">Auf dem Server ausführen:</div>
+            <pre class="mt-2 mb-0 small">docker compose exec -u www-data web php bin/console app:user:add admin</pre>
+          </div>
+        {% endif %}
+
+        {% if error %}
+          <div class="alert alert-danger" role="alert">
+            {% if 'Too many' in error.messageKey %}Zu viele Fehlversuche. Bitte in einigen Minuten erneut versuchen.
+            {% elseif 'CSRF' in error.messageKey %}Die Sitzung ist abgelaufen. Bitte erneut anmelden.
+            {% else %}Benutzername oder Passwort ist falsch.{% endif %}
+          </div>
+        {% endif %}
+
+        <form method="post" action="{{ path('app_login') }}" autocomplete="on" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="username">Benutzername</label>
+            <div class="input-icon">
+              <span class="input-icon-addon">{{ i.icon('user') }}</span>
+              <input type="text" class="form-control" id="username" name="_username" value="{{ last_username }}" autocomplete="username" required autofocus>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="password">Passwort</label>
+            <div class="input-icon">
+              <span class="input-icon-addon">{{ i.icon('lock') }}</span>
+              <input type="password" class="form-control" id="password" name="_password" autocomplete="current-password" required>
+            </div>
+          </div>
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+          <div class="form-footer">
+            <button type="submit" class="btn btn-primary w-100">Anmelden</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="text-center text-secondary mt-3 small">
+      © 2026 Vincent Pabst · <a href="{{ path('app_info') }}" class="link-secondary">Über &amp; Nutzungsrecht</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

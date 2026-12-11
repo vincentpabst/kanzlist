@@ -1,0 +1,12 @@
+# Lokale Einstellungen und Geheimnisse
+.env
+
+# Laufzeitdaten: Aufnahmen, Transkripte, Benutzer, Sitzungen
+data/*
+!data/.gitkeep
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

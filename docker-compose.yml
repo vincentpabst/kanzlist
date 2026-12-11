@@ -1,0 +1,39 @@
+# Kanzlist – lokale Transkription für die öffentliche Verwaltung
+# Copyright (c) 2026 Vincent Pabst. Alle Rechte vorbehalten.
+
+services:
+  web:
+    build: ./web
+    ports:
+      # Standard: nur auf diesem Rechner erreichbar. Für das Netz WEB_BIND=0.0.0.0 setzen
+      # und einen Reverse Proxy mit TLS davorschalten (siehe docs/BETRIEB.md).
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:80"
+    environment:
+      APP_ENV: prod
+      DATA_DIR: /data
+      JOB_RETENTION_DAYS: ${JOB_RETENTION_DAYS:-0}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+
+  worker:
+    build: ./worker
+    env_file: .env
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - ./data:/data
+      - models:/models          # Whisper-/pyannote-Modelle (einmal laden, dann gecacht)
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  models:

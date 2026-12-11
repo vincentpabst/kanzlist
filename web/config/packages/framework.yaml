@@ -1,0 +1,24 @@
+# see https://symfony.com/doc/current/reference/configuration/framework.html
+framework:
+    secret: '%env(APP_SECRET)%'
+    csrf_protection: true
+    http_method_override: false
+    handle_all_throwables: true
+
+    session:
+        cookie_secure: auto
+        cookie_samesite: lax
+        cookie_httponly: true
+        # Sitzungen im Datenverzeichnis, damit sie Container-Neustarts überleben
+        handler_id: session.handler.native_file
+        save_path: '%app.data_dir%/sessions'
+
+    # Hinter einem Reverse Proxy (TLS): TRUSTED_PROXIES in der .env setzen
+    trusted_proxies: '%env(default::TRUSTED_PROXIES)%'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port']
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file

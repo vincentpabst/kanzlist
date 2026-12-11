@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+{% import '_icons.html.twig' as i %}
+{% block title %}Über {{ app_name }}{% endblock %}
+
+{% block page_header %}
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    <div class="page-pretitle">Info</div>
+    <h2 class="page-title">Über {{ app_name }}</h2>
+  </div>
+</div>
+{% endblock %}
+
+{% block body %}
+<div class="row row-cards">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-body">
+        <p>
+          <strong>{{ app_name }}</strong> transkribiert Sitzungsaufnahmen (Stadtrat, Kreistag, Ausschüsse, Dienstberatungen)
+          <strong>vollständig lokal</strong> auf eigener Hardware: Whisper für die Spracherkennung,
+          pyannote für die Sprechererkennung und ein Editor im Browser für Korrektur und Protokoll-Export.
+        </p>
+        <h3 class="mt-4">{{ i.icon('shield-check', 'me-1 text-green') }}Datenschutz</h3>
+        <ul>
+          <li>Audio und Transkripte verlassen den Server nicht. Es gibt keine Cloud-Dienste, kein Tracking, keine CDNs und keine externen Schriften.</li>
+          <li>Die Oberfläche lädt nur Dateien vom eigenen Server. Das erzwingt eine Content-Security-Policy.</li>
+          <li>Einzige Verbindung nach außen ist der einmalige Download der KI-Modelle von Hugging Face. Danach ist ein Offline-Betrieb möglich.</li>
+          <li>Die Daten liegen als Dateien im Datenverzeichnis des Servers. Löschfristen lassen sich mit <code>JOB_RETENTION_DAYS</code> festlegen.</li>
+        </ul>
+        <h3 class="mt-4">{{ i.icon('info-circle', 'me-1') }}Status</h3>
+        <p>MVP / Proof of Concept, Version {{ app_version }}. Kein zertifiziertes Produkt. Vor dem Produktiveinsatz bitte mit Datenschutz- und IT-Sicherheitsbeauftragten abstimmen.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Urheberrecht &amp; Nutzungsrecht</h3></div>
+      <div class="card-body">
+        <p class="fw-medium">© 2026 Vincent Pabst.<br>Alle Rechte vorbehalten.</p>
+        <p>Derzeit wird <strong>kein Nutzungsrecht</strong> eingeräumt. Wer {{ app_name }} einsetzen, weiterentwickeln oder fördern möchte, fragt bitte an:</p>
+        <p class="mb-1"><a href="mailto:info@vincentpabst.de">info@vincentpabst.de</a></p>
+        <p class="text-secondary">oder über LinkedIn (Vincent Pabst)</p>
+        <hr class="my-3">
+        <p class="small text-secondary mb-0">Verwendet u. a. Symfony, Tabler und Tabler Icons (jeweils MIT-Lizenz), WhisperX, faster-whisper und pyannote.audio. Die Lizenzen dieser Komponenten gelten unverändert.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

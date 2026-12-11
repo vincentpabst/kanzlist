@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+{% import '_icons.html.twig' as i %}
+{% set is_error = meta.status|default('') == 'error' %}
+
+{% block title %}{{ meta.title|default('Status') }}{% endblock %}
+{% block head %}{% if not is_error %}<script src="{{ asset('assets/status.js') }}?v={{ app_version }}" defer></script>{% endif %}{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">{{ meta.title|default('') }}</h3>
+          <div class="card-subtitle">{{ meta.original_name|default('') }} · {{ meta.size|default(0)|human_size }}</div>
+        </div>
+      </div>
+      <div class="card-body">
+        {% if is_error %}
+          <div class="alert alert-danger" role="alert">
+            <div class="alert-heading">{{ i.icon('alert-triangle', 'me-1') }}Die Verarbeitung ist fehlgeschlagen.</div>
+            <pre class="mt-2 mb-2 small text-wrap">{{ meta.error|default('Unbekannter Fehler') }}</pre>
+            <div class="small">Details: <code>docker compose logs worker</code></div>
+          </div>
+          <form method="post" action="{{ path('app_job_requeue', {id: meta.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('job-' ~ meta.id) }}">
+            <button class="btn btn-primary">{{ i.icon('refresh') }} Erneut versuchen</button>
+          </form>
+        {% else %}
+          <div id="status" data-url="{{ path('api_job_status', {id: meta.id}) }}">
+            <div class="d-flex mb-2">
+              <div id="msg">{{ meta.message|default('') }}</div>
+              <div class="ms-auto fw-medium" id="pct">{{ meta.progress|default(0)|round }} %</div>
+            </div>
+            <div class="progress mb-3">
+              <div class="progress-bar" id="bar" data-progress="{{ meta.progress|default(0) }}" role="progressbar" aria-label="Fortschritt"></div>
+            </div>
+            <p class="text-secondary small mb-0" id="hint">{% if meta.status|default('') == 'queued' %}Der Worker übernimmt den Job gleich. Beim allerersten Lauf werden die Modelle heruntergeladen (einige GB), das dauert.{% endif %}</p>
+          </div>
+        {% endif %}
+      </div>
+      <div class="card-footer">
+        <a href="{{ path('app_index') }}" class="btn btn-link px-0">{{ i.icon('arrow-left') }} Zur Übersicht</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
